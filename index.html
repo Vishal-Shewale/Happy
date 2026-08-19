@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>Happy Birthday!</title>
+<style>
+  :root{
+    --pink:#ff6fa5;
+    --purple:#a06bff;
+    --gold:#ffd166;
+    --cream:#fff6f0;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{
+    margin:0;padding:0;height:100%;overflow-x:hidden;
+    font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:linear-gradient(160deg,#2b0f4a,#5a1e8c 40%,#ff6fa5 100%);
+    background-attachment:fixed;
+    color:var(--cream);
+    -webkit-font-smoothing:antialiased;
+    touch-action: manipulation;
+  }
+  #app{
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    padding: max(24px, env(safe-area-inset-top)) 20px max(30px, env(safe-area-inset-bottom));
+    position:relative;
+    overflow:hidden;
+  }
+
+  .sparkle{
+    position:fixed; top:-10px; border-radius:50%;
+    background:rgba(255,255,255,0.85);
+    pointer-events:none;
+    animation:fall linear infinite;
+    opacity:.7;
+  }
+  @keyframes fall{
+    to{ transform:translateY(110vh) rotate(360deg); opacity:0; }
+  }
+
+  h1.title{
+    font-family:'Brush Script MT', 'Segoe Script', cursive;
+    font-size:clamp(2.4rem, 10vw, 3.6rem);
+    text-align:center;
+    margin: 10px 0 4px;
+    background:linear-gradient(90deg,#ffd166,#ff6fa5,#a06bff);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    text-shadow:0 4px 20px rgba(255,110,165,.4);
+    animation: pop-in 1s ease-out;
+  }
+  .name-display{
+    text-align:center;
+    font-size:clamp(1.4rem, 6vw, 2rem);
+    font-weight:700;
+    color:var(--gold);
+    margin-bottom:4px;
+    text-shadow:0 2px 12px rgba(255,209,102,.5);
+  }
+  .subtitle{
+    text-align:center;
+    font-size:1.05rem;
+    opacity:.9;
+    margin-bottom:10px;
+    letter-spacing:.5px;
+  }
+  @keyframes pop-in{
+    0%{ transform:scale(0.5); opacity:0; }
+    60%{ transform:scale(1.08); opacity:1; }
+    100%{ transform:scale(1); }
+  }
+
+  .balloons{
+    width:100%;
+    display:flex;
+    justify-content:center;
+    gap: 4vw;
+    margin: 6px 0 10px;
+    height: 90px;
+  }
+  .balloon{
+    width:44px;height:56px;border-radius:50% 50% 50% 50% / 55% 55% 45% 45%;
+    position:relative;
+    animation: float 3.2s ease-in-out infinite;
+    box-shadow: inset -8px -8px 16px rgba(0,0,0,.15), inset 6px 6px 10px rgba(255,255,255,.3);
+  }
+  .balloon::after{
+    content:"";
+    position:absolute; bottom:-22px; left:50%; transform:translateX(-50%);
+    width:1.5px; height:22px; background:rgba(255,255,255,.5);
+  }
+  .balloon:nth-child(1){ background:var(--pink); animation-delay:0s;}
+  .balloon:nth-child(2){ background:var(--gold); animation-delay:.4s;}
+  .balloon:nth-child(3){ background:var(--purple); animation-delay:.8s;}
+  .balloon:nth-child(4){ background:#6fdcff; animation-delay:1.2s;}
+  .balloon:nth-child(5){ background:#ff8f6f; animation-delay:1.6s;}
+  @keyframes float{
+    0%,100%{ transform:translateY(0) rotate(-3deg);}
+    50%{ transform:translateY(-14px) rotate(3deg);}
+  }
+
+  .card{
+    width:100%;
+    max-width:420px;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.25);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    border-radius:26px;
+    padding:22px 20px 26px;
+    margin-top:8px;
+    box-shadow:0 10px 40px rgba(0,0,0,.35);
+    text-align:center;
+    animation: pop-in 1.2s ease-out;
+  }
+
+  .cake-wrap{
+    margin:6px auto 10px;
+    display:flex;
+    justify-content:center;
+  }
+  .cake{ width:180px; }
+  .flame{
+    animation: flicker 0.5s ease-in-out infinite alternate;
+    transform-origin: center bottom;
+  }
+  @keyframes flicker{
+    0%{ transform:scaleY(1) rotate(-2deg); opacity:1;}
+    100%{ transform:scaleY(1.15) rotate(2deg); opacity:.85;}
+  }
+  .flame.out{ opacity:0 !important; animation:none !important; }
+
+  .hint{ font-size:.85rem; opacity:.75; margin-top:2px; }
+
+  .message{
+    margin-top:18px;
+    font-size:1.08rem;
+    line-height:1.6;
+    opacity:0;
+    transform:translateY(10px);
+    transition:opacity .8s ease, transform .8s ease;
+    text-align:left;
+  }
+  .message.show{ opacity:1; transform:translateY(0); }
+  .message .to{ font-weight:700; font-size:1.15rem; color:var(--gold); display:block; margin-bottom:8px;}
+  .message .from{ display:block; margin-top:14px; text-align:right; font-style:italic; opacity:.9;}
+
+  .hidden{ display:none !important; }
+
+  .action-btn{
+    padding:13px 18px;
+    border:none;
+    border-radius:14px;
+    font-size:1rem;
+    font-weight:600;
+    background:linear-gradient(90deg,var(--pink),var(--purple));
+    color:#fff;
+    cursor:pointer;
+    box-shadow:0 6px 18px rgba(255,110,165,.4);
+    transition:transform .15s ease;
+  }
+  .action-btn:active{ transform:scale(.96); }
+
+  footer{
+    margin-top:22px;
+    font-size:.8rem;
+    opacity:.6;
+    text-align:center;
+  }
+
+  #confetti-canvas{
+    position:fixed; top:0; left:0; width:100%; height:100%;
+    pointer-events:none; z-index:999;
+  }
+
+  @media (max-width:360px){
+    .balloon{ width:36px; height:46px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <h1 class="title">Happy Birthday</h1>
+  <div class="name-display" id="heroName">Ananya</div>
+  <p class="subtitle">A little something made just for you 🎉</p>
+
+  <div class="balloons">
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+  </div>
+
+  <div class="card">
+    <div class="cake-wrap">
+      <svg class="cake" viewBox="0 0 200 200" id="cakeSvg">
+        <g id="flames">
+          <path class="flame" d="M60 62 C55 50 65 45 60 35 C70 42 72 55 65 62 Z" fill="#ffb703"/>
+          <path class="flame" d="M100 60 C95 46 107 40 100 28 C112 36 115 50 106 60 Z" fill="#ffb703"/>
+          <path class="flame" d="M140 62 C135 50 145 45 140 35 C150 42 152 55 145 62 Z" fill="#ffb703"/>
+        </g>
+        <rect x="57" y="62" width="6" height="20" fill="#fff"/>
+        <rect x="97" y="60" width="6" height="22" fill="#fff"/>
+        <rect x="137" y="62" width="6" height="20" fill="#fff"/>
+        <rect x="30" y="82" width="140" height="35" rx="8" fill="#ff8fb3"/>
+        <rect x="30" y="82" width="140" height="10" rx="5" fill="#fff0f5"/>
+        <rect x="15" y="117" width="170" height="40" rx="8" fill="#ffd166"/>
+        <rect x="15" y="117" width="170" height="10" rx="5" fill="#fff6d9"/>
+        <rect x="5" y="157" width="190" height="35" rx="10" fill="#a06bff"/>
+        <rect x="5" y="157" width="190" height="10" rx="5" fill="#e3d1ff"/>
+        <circle cx="50" cy="135" r="3" fill="#ff6fa5"/>
+        <circle cx="90" cy="140" r="3" fill="#6fdcff"/>
+        <circle cx="130" cy="132" r="3" fill="#fff"/>
+        <circle cx="160" cy="140" r="3" fill="#ff8f6f"/>
+        <circle cx="70" cy="105" r="2.5" fill="#a06bff"/>
+        <circle cx="120" cy="102" r="2.5" fill="#fff"/>
+      </svg>
+    </div>
+    <p class="hint" id="cakeHint">🎂 Tap the cake to blow out the candles!</p>
+
+    <div class="message" id="msgBox">
+      <span class="to" id="toName">Dear Ananya,</span>
+      <span id="msgBody">Wishing you a day as wonderful, warm, and bright as your smile. May this year bring you closer to every dream you're chasing, filled with love, laughter, and everything that makes your heart happy.</span>
+      <span class="from" id="fromName">— With love</span>
+    </div>
+
+    <button class="action-btn hidden" id="replayBtn" style="margin-top:18px;">🎊 Celebrate Again</button>
+  </div>
+
+  <footer>Made by VS</footer>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<script>
+(function(){
+  /* =========================================================
+     EDIT THESE LINES TO PERSONALIZE THE PAGE
+     ========================================================= */
+  const HER_NAME   = "Gauri";
+  const YOUR_NAME  = " - Vishal";
+  const MESSAGE    = "Wishing you a day as wonderful, warm, and bright as your smile. May this year bring you closer to every dream you're chasing, filled with love, laughter, and everything that makes you happy.";
+  /* ========================================================= */
+
+  document.getElementById('heroName').textContent = HER_NAME;
+  document.getElementById('toName').textContent = `Dear ${HER_NAME},`;
+  document.getElementById('msgBody').textContent = MESSAGE;
+  document.getElementById('fromName').textContent = `— ${YOUR_NAME}`;
+
+  // Background sparkles
+  const sparkleCount = window.innerWidth < 500 ? 18 : 30;
+  for(let i=0;i<sparkleCount;i++){
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    const size = Math.random()*4+2;
+    s.style.width = size+'px';
+    s.style.height = size+'px';
+    s.style.left = Math.random()*100+'vw';
+    s.style.animationDuration = (Math.random()*6+5)+'s';
+    s.style.animationDelay = (Math.random()*5)+'s';
+    document.body.appendChild(s);
+  }
+
+  // Cake blow-out
+  const cakeSvg = document.getElementById('cakeSvg');
+  const flames = document.querySelectorAll('.flame');
+  const cakeHint = document.getElementById('cakeHint');
+  const msgBoxEl = document.getElementById('msgBox');
+  const replayBtn = document.getElementById('replayBtn');
+  let blown = false;
+
+  function blowOut(){
+    if(blown) return;
+    blown = true;
+    flames.forEach(f => f.classList.add('out'));
+    cakeHint.textContent = "🕯️ Wish made! Here's your message ✨";
+    launchConfetti();
+    setTimeout(()=>{
+      msgBoxEl.classList.add('show');
+      replayBtn.classList.remove('hidden');
+    }, 500);
+  }
+  cakeSvg.addEventListener('click', blowOut);
+  cakeSvg.addEventListener('touchstart', blowOut, {passive:true});
+
+  replayBtn.addEventListener('click', ()=>{
+    blown = false;
+    flames.forEach(f => f.classList.remove('out'));
+    msgBoxEl.classList.remove('show');
+    cakeHint.textContent = "🎂 Tap the cake to blow out the candles!";
+    replayBtn.classList.add('hidden');
+    launchConfetti();
+  });
+
+  // Confetti
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const colors = ['#ff6fa5','#a06bff','#ffd166','#6fdcff','#ff8f6f','#ffffff'];
+  let particles = [];
+  let animId = null;
+
+  function launchConfetti(){
+    const count = window.innerWidth < 500 ? 90 : 150;
+    for(let i=0;i<count;i++){
+      particles.push({
+        x: Math.random()*canvas.width,
+        y: -20 - Math.random()*canvas.height*0.3,
+        size: Math.random()*7+4,
+        color: colors[Math.floor(Math.random()*colors.length)],
+        speedY: Math.random()*3+2,
+        speedX: (Math.random()-0.5)*2,
+        rotation: Math.random()*360,
+        rotationSpeed: (Math.random()-0.5)*10,
+        shape: Math.random() > 0.5 ? 'circle' : 'rect'
+      });
+    }
+    if(!animId) animateConfetti();
+  }
+
+  function animateConfetti(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+      p.y += p.speedY;
+      p.x += p.speedX;
+      p.rotation += p.rotationSpeed;
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.rotation*Math.PI/180);
+      ctx.fillStyle = p.color;
+      if(p.shape === 'circle'){
+        ctx.beginPath();
+        ctx.arc(0,0,p.size/2,0,Math.PI*2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.size/2,-p.size/4,p.size,p.size/2);
+      }
+      ctx.restore();
+    });
+    particles = particles.filter(p => p.y < canvas.height + 30);
+    if(particles.length > 0){
+      animId = requestAnimationFrame(animateConfetti);
+    } else {
+      animId = null;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+    }
+  }
+
+  window.addEventListener('load', ()=>{
+    setTimeout(launchConfetti, 400);
+  });
+})();
+</script>
+
+</body>
+</html>
